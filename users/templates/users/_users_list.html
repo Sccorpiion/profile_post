@@ -1,0 +1,67 @@
+<!-- templates/users/_users_list.html -->
+<!-- Этот span обновит счетчик через hx-swap-oob -->
+
+{% if profiles %}
+    <div class="row">
+        {% for profile in profiles %}
+        <div class="col-md-6 col-lg-4 mb-4">
+            <div class="card border-0 shadow-sm h-100 user-card">
+                <div class="card-body p-4">
+                    <div class="d-flex align-items-start mb-3">
+                        <div class="position-relative me-3">
+                            <img src="{{ profile.avatar }}"
+                                 class="rounded-circle"
+                                 style="width: 70px; height: 70px; object-fit: cover;"
+                                 alt="{{ profile.user.username }}">
+                        </div>
+                        <div class="flex-grow-1">
+                            <h5 class="card-title mb-1">
+                                {{ profile.name }}
+                            </h5>
+                            <p class="text-muted mb-1">@{{ profile.user.username }}</p>
+                            <small class="text-muted">
+                                <i class="bi bi-calendar me-1"></i>
+                                {{ profile.user.date_joined|date:"d.m.Y" }}
+                            </small>
+                        </div>
+                    </div>
+
+                    {% if profile.bio %}
+                    <p class="card-text text-muted small mb-3">
+                        {{ profile.bio|truncatechars:100 }}
+                    </p>
+                    {% endif %}
+                </div>
+
+                <div class="card-footer bg-transparent border-top-0 pt-0">
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'user_detail' profile.user.username %}" class="btn btn-outline-primary">
+                            <i class="bi bi-person me-1"></i>Посмотреть профиль
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="col-12">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body text-center py-5">
+                <i class="bi bi-people display-1 text-muted mb-3"></i>
+                <h3 class="h4">
+                    {% if query %}
+                    Пользователи не найдены
+                    {% else %}
+                    Пока нет зарегистрированных пользователей
+                    {% endif %}
+                </h3>
+                <p class="text-muted">
+                    {% if query %}
+                    По запросу "{{ query }}" ничего не найдено
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+    </div>
+{% endif %}

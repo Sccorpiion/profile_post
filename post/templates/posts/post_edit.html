@@ -1,0 +1,203 @@
+{% extends 'base.html' %}
+
+{% block title %}Редактирование: {{ post.title }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <!-- Заголовок -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1 class="h2 mb-0">
+                    <i class="bi bi-pencil-square"></i> Редактирование поста
+                </h1>
+                <a href="{{ request.META.HTTP_REFERER }}" class="btn btn-outline-secondary btn-sm">
+                    <i class="bi bi-x-lg"></i> Отмена
+                </a>
+            </div>
+
+            <!-- Информация о посте -->
+            <div class="card bg-light mb-4">
+                <div class="card-body py-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h5 class="card-title mb-1">{{ post.title }}</h5>
+                            <p class="card-text text-muted mb-0">
+                                <small>
+                                    <i class="bi bi-calendar"></i> {{ post.created|date:"d.m.Y H:i" }}
+                                    {% if post.updated != post.created %}
+                                    | <i class="bi bi-arrow-clockwise"></i> {{ post.updated|date:"d.m.Y H:i" }}
+                                    {% endif %}
+                                </small>
+                            </p>
+                        </div>
+                        <div class="text-end">
+                            <a href="{% url 'post_page' post.id %}" class="btn btn-outline-primary btn-sm">
+                                <i class="bi bi-eye"></i> Просмотр
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Сообщения -->
+            {% if messages %}
+            <div class="mb-4">
+                {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                    <i class="bi bi-check-circle"></i> {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <!-- Форма редактирования -->
+            <div class="card">
+                <div class="card-body">
+                    <form method="POST" novalidate>
+                        {% csrf_token %}
+                        
+                        <!-- Содержание -->
+                        <div class="mb-4">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <label class="form-label fw-bold">
+                                    <i class="bi bi-text-paragraph"></i> Содержание поста
+                                </label>
+                                <small class="text-muted">
+                                    <span id="charCount">0</span> символов
+                                </small>
+                            </div>
+                            
+                            {{ form.body }}
+                            
+                            {% if form.body.errors %}
+                            <div class="text-danger small mt-2">
+                                {% for error in form.body.errors %}
+                                <div><i class="bi bi-exclamation-circle"></i> {{ error }}</div>
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+                            
+                            <div class="form-text">
+                                Используйте HTML-теги для форматирования текста
+                            </div>
+                        </div>
+
+                        <!-- Категории -->
+                        <div class="mb-4">
+                            <label class="form-label fw-bold d-block mb-3">
+                                <i class="bi bi-tags"></i> Категории
+                            </label>
+                            
+                            <div class="row g-2">
+                                {% for checkbox in form.category %}
+                                <div class="col-md-4 col-sm-6">
+                                    <div class="form-check border rounded p-2 hover-bg">
+                                        {{ checkbox.tag }}
+                                        <label class="form-check-label ms-2" for="{{ checkbox.id_for_label }}">
+                                            {{ checkbox.choice_label }}
+                                        </label>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                            
+                            {% if form.category.errors %}
+                            <div class="text-danger small mt-2">
+                                {% for error in form.category.errors %}
+                                <div><i class="bi bi-exclamation-circle"></i> {{ error }}</div>
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Кнопки -->
+                        <div class="d-flex justify-content-between align-items-center pt-4 border-top">
+                            <div>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="bi bi-check-lg"></i> Сохранить изменения
+                                </button>
+                                <a href="{% url 'home' %}" class="btn btn-outline-secondary ms-2">
+                                    Отмена
+                                </a>
+                            </div>
+                            
+                            <div>
+                                <a href="" class="text-danger text-decoration-none"
+                                   onclick="return confirm('Вы уверены, что хотите удалить этот пост?')">
+                                    <i class="bi bi-trash"></i> Удалить
+                                </a>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.hover-bg:hover {
+    background-color: rgba(13, 110, 253, 0.05);
+}
+.font1 {
+    font-family: inherit;
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Подсчет символов
+    const bodyField = document.getElementById('{{ form.body.id_for_label }}');
+    const charCount = document.getElementById('charCount');
+    
+    if (bodyField && charCount) {
+        // Устанавливаем начальное значение
+        charCount.textContent = bodyField.value.length;
+        
+        // Обновляем при вводе
+        bodyField.addEventListener('input', function() {
+            charCount.textContent = this.value.length;
+        });
+    }
+    
+    // Автоувеличение текстового поля
+    if (bodyField) {
+        bodyField.style.minHeight = '150px';
+        bodyField.addEventListener('input', function() {
+            this.style.height = 'auto';
+            this.style.height = (this.scrollHeight) + 'px';
+        });
+        // Инициализируем высоту
+        bodyField.dispatchEvent(new Event('input'));
+    }
+    
+    // Подтверждение при уходе со страницы с несохраненными изменениями
+    const form = document.querySelector('form');
+    let isFormChanged = false;
+    
+    const formInputs = form.querySelectorAll('input, textarea, select');
+    formInputs.forEach(input => {
+        const initialValue = input.value;
+        
+        input.addEventListener('change', function() {
+            if (input.value !== initialValue) {
+                isFormChanged = true;
+            }
+        });
+    });
+    
+    form.addEventListener('submit', function() {
+        isFormChanged = false;
+    });
+    
+    window.addEventListener('beforeunload', function(e) {
+        if (isFormChanged) {
+            e.preventDefault();
+            e.returnValue = '';
+        }
+    });
+});
+</script>
+{% endblock %}

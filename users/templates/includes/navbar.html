@@ -1,0 +1,91 @@
+<!-- templates/includes/navbar.html -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark py-2" xmlns="http://www.w3.org/1999/html">
+    <div class="container">
+        <a class="navbar-brand" href="/">МойСайт</a>
+
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'users_list' %}">Все пользователи</a>
+                </li>
+            </ul>
+
+
+
+            <ul class="navbar-nav">
+                {% if user.profile and user.profile.avatar %}
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'post_create' %}">
+                        <i class="bi bi-plus-circle"></i> Новый пост
+                    </a>
+                </li>
+
+
+                    <!-- Авторизованный пользователь -->
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <img src="{{ user.profile.avatar }}"
+                                     class="rounded-circle border border-4 border-white shadow"
+                                     style="width: 30px; height: 30px; object-fit: cover;"
+                                     alt="{{ user.username }}">
+                                {{ user.username|truncatechars:15 }}
+
+
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <!-- Профиль -->
+                        <li>
+                            <a class="dropdown-item" href="{% url 'profile_view' %}">
+                                <i class="bi bi-person"></i> Мой профиль
+                            </a>
+                        </li>
+
+                        <!-- Управление email (allauth) -->
+                        <li>
+                            <a class="dropdown-item" href="{% url 'account_email' %}">
+                                <i class="bi bi-envelope"></i> Управление email
+                            </a>
+                        </li>
+
+                        <!-- Смена пароля (allauth) -->
+                        <li>
+                            <a class="dropdown-item" href="{% url 'account_change_password' %}">
+                                <i class="bi bi-key"></i> Сменить пароль
+                            </a>
+                        </li>
+
+                        <li><hr class="dropdown-divider"></li>
+
+
+                        <!-- Выход (allauth) -->
+                        <li>
+                            <form method="post" action="{% url 'account_logout' %}" class="d-inline">
+                                {% csrf_token %}
+                                <button type="submit" class="dropdown-item text-danger">
+                                    <i class="bi bi-box-arrow-right"></i> Выйти
+                                </button>
+                            </form>
+                        </li>
+                    </ul>
+                </li>
+                {% else %}
+                <!-- Неавторизованный пользователь -->
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'account_login' %}">
+                        <i class="bi bi-box-arrow-in-right"></i> Войти
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'account_signup' %}">
+                        <i class="bi bi-person-plus"></i> Регистрация
+                    </a>
+                </li>
+                {% endif %}
+            </ul>
+        </div>
+    </div>
+</nav>

@@ -1,0 +1,87 @@
+<!-- templates/users/users_list.html -->
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row mb-5">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <div class="row justify-content-center text-center">
+                        <div class="col-md-8">
+                            <h1 class="h3 mb-2">
+                                <i class="bi bi-people text-primary me-2"></i>Список пользователей
+                            </h1>
+                            <p class="text-muted mb-0">
+                                Всего пользователей: <span id="total-count">{{ total_count }}</span>
+                            </p>
+
+                            <!-- Форма поиска -->
+                            <form class="d-flex mx-3 mt-3"
+                                  hx-get="{% url 'users_list' %}"
+                                  hx-target="#users-container"
+                                  hx-swap="innerHTML"
+                                  hx-trigger="submit"
+                                  hx-indicator="#search-spinner">
+
+                                <div class="input-group">
+                                    <input type="text"
+                                           name="q"
+                                           class="form-control"
+                                           placeholder="Поиск по username, email, имени или биографии..."
+                                           value="{{ query|default:'' }}">
+
+                                    <button class="btn btn-primary" type="submit">
+                                        <i class="bi bi-search"></i>
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Контейнер для пользователей И пагинации -->
+    <div id="users-container">
+        {% include 'partials/users_container.html' %}
+    </div>
+</div>
+
+<!-- Индикатор загрузки -->
+<span id="search-spinner" class="htmx-indicator text-center mt-3">
+    <div class="spinner-border spinner-border-sm text-primary"></div>
+    <small class="text-muted ms-2">Ищем пользователей...</small>
+</span>
+
+<style>
+.htmx-indicator {
+    opacity: 0;
+    transition: opacity 0.3s;
+}
+
+.htmx-request .htmx-indicator {
+    opacity: 1;
+}
+
+.user-card {
+    animation: fadeInUp 0.5s ease-out;
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.pagination {
+    margin-top: 2rem !important;
+}
+</style>
+{% endblock %}

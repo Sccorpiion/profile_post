@@ -1,0 +1,23 @@
+<!-- templates/includes/search_form.html -->
+<!-- Просто пустой файл или минимальная форма -->
+<form class="d-flex"
+      hx-get="{% url 'user_search' %}"
+      hx-target="#users-list"
+      hx-swap="innerHTML"
+      hx-trigger="submit"
+      hx-select="#users-list"
+
+>
+
+    <div class="input-group">
+        <input type="text"
+               name="q"
+               class="form-control"
+               placeholder="Поиск..."
+               value="{{ query|default:'' }}">
+
+        <button class="btn btn-primary" type="submit">
+            <i class="bi bi-search"></i>
+        </button>
+    </div>
+</form>

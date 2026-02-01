@@ -1,0 +1,150 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ post.title }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <!-- Основной контент -->
+        <div class="col-lg-8">
+            <!-- Хлебные крошки -->
+            <nav aria-label="breadcrumb" class="mb-4">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'home' %}">Главная</a></li>
+                    {% for cat in post.category.all %}
+                    <li class="breadcrumb-item">
+                        <a href="{% url 'category_posts' cat.slug %}">{{ cat.title }}</a>
+                    </li>
+                    {% endfor %}
+                    <li class="breadcrumb-item active">{{ post.title|truncatechars:30 }}</li>
+                </ol>
+            </nav>
+
+            <!-- Заголовок поста -->
+            <h1 class="mb-3">{{ post.title }}</h1>
+
+            <!-- Мета-информация -->
+            <div class="d-flex align-items-center mb-4 text-muted">
+                <div class="me-3">
+                    <i class="bi bi-person-circle"></i>
+                    <span class="ms-1">{{ post.author.username }}</span>
+                </div>
+                <div class="me-3">
+                    <i class="bi bi-calendar"></i>
+                    <span class="ms-1">{{ post.created|date:"d.m.Y" }}</span>
+                </div>
+                <div>
+                    <i class="bi bi-clock"></i>
+                    <span class="ms-1">{{ post.created|date:"H:i" }}</span>
+                </div>
+            </div>
+
+            <!-- Категории -->
+            <div class="mb-4">
+                {% for cat in post.category.all %}
+                <a href="{% url 'category_posts' cat.slug %}" class="badge bg-primary text-decoration-none me-1">
+                    <i class="bi bi-tag"></i> {{ cat.title }}
+                </a>
+                {% endfor %}
+            </div>
+
+            <!-- Текст поста -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <div class="post-content">
+                        {{ post.body|linebreaks }}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Кнопки действий -->
+            <div class="d-flex justify-content-between mb-5">
+                <div>
+                    <a href="{% url 'home' %}" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left"></i> Назад
+                    </a>
+                </div>
+                <div>
+                    {% if user == post.author and user.is_staff %}
+                    <a href="{% url 'post_edit' post.id %}" class="btn btn-outline-primary me-2">
+                        <i class="bi bi-pencil"></i> Редактировать
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Боковая панель -->
+        <div class="col-lg-4">
+            <!-- Об авторе -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <i class="bi bi-person"></i> Автор
+                </div>
+                <div class="card-body">
+                    <div class="text-center">
+                        <img src="{{ post.author.profile.avatar }}"
+                                 class="rounded-circle shadow-lg"
+                                 style="width: 140px; height: 140px; object-fit: cover;"
+                                 alt="Аватар">
+                        <h5>{{ post.author.username }}</h5>
+                        <p class="text-muted">
+                            Автор этого поста
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Последние посты -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <i class="bi bi-clock-history"></i> Последние посты
+                </div>
+                <div class="card-body">
+                    <div class="list-group list-group-flush">
+                        {% with latest_posts=post.author.posts.all|slice:":5" %}
+                            {% for latest_post in latest_posts %}
+                                {% if latest_post.id != post.id %}
+                                <a href="{% url 'post_page' latest_post.id %}" 
+                                   class="list-group-item list-group-item-action">
+                                    {{ latest_post.title|truncatechars:40 }}
+                                    <small class="d-block text-muted">{{ latest_post.created|date:"d.m.Y" }}</small>
+                                </a>
+                                {% endif %}
+                            {% empty %}
+                            <div class="text-center text-muted py-3">
+                                <i class="bi bi-journal-x"></i>
+                                <p class="mb-0">Других постов нет</p>
+                            </div>
+                            {% endfor %}
+                        {% endwith %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Категории -->
+            <div class="card">
+                <div class="card-header">
+                    <i class="bi bi-folder"></i> Категории
+                </div>
+                <div class="card-body">
+                    <div class="list-group list-group-flush">
+                        {% for cat in post.category.all %}
+                        <a href="{% url 'category_posts' cat.slug %}" 
+                           class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+                            {{ cat.title }}
+                            <span class="badge bg-primary rounded-pill">{{ cat.post_set.count }}</span>
+                        </a>
+                        {% empty %}
+                        <div class="text-center text-muted py-3">
+                            <i class="bi bi-folder-x"></i>
+                            <p class="mb-0">Нет категорий</p>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
